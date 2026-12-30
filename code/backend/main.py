@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional, Dict
@@ -10,8 +10,8 @@ app = FastAPI(title="SmartPark AI Engine", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -94,10 +94,15 @@ class ParkingPredictor:
         return predictions
     
     def log_event(self, event: ParkingEvent):
+        if event.zone_id not in self.zones:
+            raise HTTPException(status_code=404, detail='Zone not found')
+        if event.event_type not in ('entry', 'exit'):
+            raise HTTPException(status_code=422, detail='Invalid event type')
         self.events.append(event.dict())
         if event.zone_id in self.zones:
             if event.event_type == "entry":
-                self.zones[event.zone_id].current_occupancy += 1
+                zone = self.zones[event.zone_id]
+                zone.current_occupancy = min(zone.capacity, zone.current_occupancy + 1)
             elif event.event_type == "exit":
                 self.zones[event.zone_id].current_occupancy = max(0, self.zones[event.zone_id].current_occupancy - 1)
 
@@ -170,7 +175,7 @@ async def get_zone(zone_id: str):
     return predictor.zones[zone_id]
 
 @app.get("/predict/{zone_id}")
-async def predict_zone(zone_id: str, hours_ahead: int = 24):
+async def predict_zone(zone_id: str, hours_ahead: int = Query(24, ge=1, le=24)):
     return {"predictions": predictor.predict_occupancy(zone_id, hours_ahead)}
 
 @app.post("/event")
@@ -209,4 +214,4 @@ async def get_metrics():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8004)
+    uvicorn.run(app, host="127.0.0.1", port=8004)
