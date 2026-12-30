@@ -51,7 +51,7 @@ function App() {
         animate={{ opacity: 1, y: 0 }}
         className="max-w-7xl mx-auto"
       >
-        <header className="flex items-center justify-between mb-8">
+        <header className="flex flex-wrap gap-4 items-center justify-between mb-8">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600">
               <Car className="w-8 h-8 text-white" />
@@ -63,8 +63,7 @@ function App() {
               <p className="text-gray-400 text-sm">AI-Driven Urban Parking Prediction</p>
             </div>
           </div>
-          <div className="flex gap-2">
-            {['dashboard', 'zones', 'analytics'].map(tab => (
+          <div className="flex flex-wrap gap-2 min-w-0">{['dashboard', 'zones', 'analytics'].map(tab => (
               <motion.button
                 key={tab}
                 whileHover={{ scale: 1.05 }}
@@ -229,7 +228,7 @@ function App() {
                     whileHover={{ scale: 1.05 }}
                     className="p-6 rounded-xl bg-white/5 border border-white/10"
                   >
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
                       <div className="flex items-center gap-2">
                         <ParkingCircle className="w-6 h-6 text-blue-400" />
                         <span className="font-semibold">{zone.name}</span>
